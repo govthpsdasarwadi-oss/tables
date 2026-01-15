@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Math Tables Quiz - SDMC Dasaravadi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ANIMATIONS */
+@keyframes rainbowFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes textRainbow {
+    0% { color: #ee7752; }
+    25% { color: #e73c7e; }
+    50% { color: #23a6d5; }
+    75% { color: #23d5ab; }
+    100% { color: #ee7752; }
+}
+
+body { 
+    font-family: 'Segoe UI', Arial; 
+    background:#f0f4f8; 
+    text-align:center; 
+    margin:0; 
+    overflow-x: hidden;
+    /* Prevent text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* PASSWORD SECTION */
+#loginSection {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    background-size: 400% 400%;
+    animation: rainbowFlow 10s ease infinite;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1000; transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#loginBox {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px; border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    width: 85%; max-width: 350px;
+}
+
+#loginBox input {
+    padding: 12px; width: 100%; border: 2px solid #ddd; border-radius: 8px;
+    font-size: 18px; margin-bottom: 20px; text-align: center; box-sizing: border-box;
+}
+
+#loginBox button {
+    padding: 12px; background: #4a6cff; color: white; border: none;
+    border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold; width: 100%;
+}
+
+/* QUIZ CONTENT */
+.container { max-width: 500px; margin: auto; padding: 15px; }
+#mainQuizContent { opacity: 0; transition: opacity 1s ease; }
+
+.school-name {
+    font-size: 22px; font-weight: bold; margin-bottom: 5px;
+    animation: textRainbow 5s linear infinite;
+}
+
+.table-grid { 
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; 
+    background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.table-grid button { padding: 10px; border: none; border-radius: 6px; background: #4a6cff; color: white; cursor: pointer; font-weight: bold; }
+
+.worksheet-box { background: white; padding: 20px; border-radius: 4px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: none; }
+.q-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 5px solid #eee; font-size: 19px; font-weight: bold; }
+.opt-btn { padding: 8px 12px; border: 2px solid #dee2e6; border-radius: 6px; background: #f8faff; cursor: pointer; min-width: 70px; font-weight: bold; }
+.nav-controls { display: flex; justify-content: space-between; gap: 8px; margin-top: 25px; }
+.nav-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: bold; font-size: 13px; }
+.btn-prev { background: #f39c12; } .btn-reset { background: #34495e; } .btn-next { background: #27ae60; }
+.back-btn { background: #95a5a6; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; margin-bottom: 15px; width: 100%; }
+.btn-correct { background-color: #27ae60 !important; color: white !important; }
+.btn-wrong { background-color: #e74c3c !important; color: white !important; }
+#scoreDisplay { font-size: 22px; margin-top: 15px; font-weight: bold; border-top: 2px solid #f0f4f8; padding-top: 10px;}
+</style>
+</head>
+
+<body oncontextmenu="return false;"> <div id="loginSection">
+        <div id="loginBox">
+            <div class="school-name" style="font-size: 18px; margin-bottom: 15px;">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ದಾಸರವಾಡಿ</div>
+            <h2 style="color:#2c3e50; margin:0 0 10px 0;">Tables Quiz</h2>
+            <input type="password" id="passInput" placeholder="Password">
+            <button onclick="checkPassword()">Unlock Quiz</button>
+            <p id="failMsg" style="color:red; display:none; margin-top:10px;">Try again!</p>
+        </div>
+    </div>
+
+    <div class="container" id="mainQuizContent">
+        <div id="menu">
+            <div class="school-name">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ದಾಸರವಾಡಿ</div>
+            <h3 style="color:#555; margin-top:0;">Select Table (2-50)</h3>
+            <div class="table-grid" id="grid"></div>
+        </div>
+
+        <div id="worksheet" class="worksheet-box">
+            <button class="back-btn" onclick="goHome()">← Home Menu</button>
+            <h2 id="tableTitle" style="color:#4a6cff; margin-top:0;"></h2>
+            <div id="questionsContainer"></div>
+            <div id="scoreDisplay">Score: 0 / 10</div>
+            <div class="nav-controls">
+                <button class="nav-btn btn-prev" id="prevBtn" onclick="changeTable(-1)">« Prev</button>
+                <button class="nav-btn btn-reset" onclick="resetCurrentTable()">Reset</button>
+                <button class="nav-btn btn-next" id="nextBtn" onclick="changeTable(1)">Next »</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// --- SECURITY SCRIPT ---
+// Disable Right Click
+document.addEventListener('contextmenu', event => event.preventDefault());
+
+// Disable Keyboard Shortcuts (F12, Ctrl+U, Ctrl+Shift+I)
+document.onkeydown = function(e) {
+    if(event.keyCode == 123) { return false; }
+    if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { return false; }
+    if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) { return false; }
+    if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) { return false; }
+    if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) { return false; }
+}
+
+const CORRECT_PASSWORD = "8151004545";
+
+function checkPassword() {
+    let input = document.getElementById("passInput").value;
+    if(input === CORRECT_PASSWORD) {
+        document.getElementById("loginSection").style.opacity = "0";
+        setTimeout(() => {
+            document.getElementById("loginSection").style.visibility = "hidden";
+            document.getElementById("mainQuizContent").style.opacity = "1";
+        }, 800);
+    } else {
+        document.getElementById("failMsg").style.display = "block";
+    }
+}
+
+// Generate Grid 2-50
+const grid = document.getElementById("grid");
+for(let i=2; i<=50; i++){
+    grid.innerHTML += `<button onclick="showWorksheet(${i})">${i}</button>`;
+}
+
+let currentTable = 0;
+let score = 0;
+let questionsAnswered = 0;
+
+function showWorksheet(num) {
+    if (num < 2 || num > 50) return;
+    currentTable = num;
+    resetCurrentTable();
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("worksheet").style.display = "block";
+    document.getElementById("tableTitle").innerText = `Table of ${num}`;
+    document.getElementById("prevBtn").style.visibility = (num === 2) ? "hidden" : "visible";
+    document.getElementById("nextBtn").style.visibility = (num === 50) ? "hidden" : "visible";
+    window.scrollTo(0,0);
+}
+
+function resetCurrentTable() {
+    score = 0; questionsAnswered = 0;
+    document.getElementById("scoreDisplay").innerText = "Score: 0 / 10";
+    generateQuestions();
+}
+
+function generateQuestions() {
+    let html = "";
+    for(let i=1; i<=10; i++) {
+        let correct = currentTable * i;
+        let wrong = (Math.random() > 0.5) ? (correct + currentTable) : (correct - currentTable);
+        if (wrong <= 0 || wrong === correct) wrong = correct + 5;
+        let choices = [correct, wrong].sort(() => Math.random() - 0.5);
+
+        html += `<div class="q-row">
+            <span>${currentTable} × ${i} = </span>
+            <div class="options-row" id="row-${i}">
+                <button class="opt-btn" id="btn-${i}-0" onclick="handleSelect(${i}, ${choices[0]}, ${correct}, 0)">${choices[0]}</button>
+                <button class="opt-btn" id="btn-${i}-1" onclick="handleSelect(${i}, ${choices[1]}, ${correct}, 1)">${choices[1]}</button>
+            </div>
+        </div>`;
+    }
+    document.getElementById("questionsContainer").innerHTML = html;
+}
+
+function handleSelect(qNum, selectedValue, correctValue, btnIdx) {
+    const row = document.getElementById(`row-${qNum}`);
+    const buttons = row.getElementsByClassName('opt-btn');
+    for(let b of buttons) b.disabled = true;
+    const clickedBtn = document.getElementById(`btn-${qNum}-${btnIdx}`);
+    const otherBtn = document.getElementById(`btn-${qNum}-${btnIdx === 0 ? 1 : 0}`);
+    if (selectedValue === correctValue) {
+        clickedBtn.classList.add('btn-correct'); score++;
+    } else {
+        clickedBtn.classList.add('btn-wrong'); otherBtn.classList.add('btn-correct');
+    }
+    document.getElementById("scoreDisplay").innerText = `Score: ${score} / 10`;
+}
+
+function changeTable(step) { showWorksheet(currentTable + step); }
+function goHome() {
+    document.getElementById("menu").style.display = "block";
+    document.getElementById("worksheet").style.display = "none";
+    window.scrollTo(0,0);
+}
+</script>
+
+</body>
+</html>
